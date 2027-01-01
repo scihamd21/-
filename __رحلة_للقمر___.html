@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>رحلة للقمر 🌙</title>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #0f0a26;
+      --bg-mid: #170f34;
+      --bg-bot: #0c081f;
+      --gold: #f8dc74;
+      --gold-dark: #141024;
+      --soft-white: #f2f2f7;
+      --muted-white: rgba(242, 242, 247, 0.78);
+      --input-bg: #05040c;
+      --input-border: #2b4570;
+      --card-bg: rgba(10, 8, 24, 0.84);
+      --card-border: rgba(255, 255, 255, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-bot);
+      color: var(--soft-white);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Deep space fixed layered background with uniform lavender-white dot grid */
+    .space-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(rgba(220, 215, 255, 0.72) 1.3px, transparent 1.3px),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      background-size: 54px 54px, 100% 100%;
+      background-position: center top, center center;
+    }
+
+    /* Twinkling faint stars layer */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .twinkle-star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9db;
+      opacity: 0.25;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.16; transform: scale(0.8); }
+      50% { opacity: 0.85; transform: scale(1.25); }
+    }
+
+    /* Discreet tiny top-left edit dot with generous mobile hit area */
+    .secret-edit-dot {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      z-index: 9999;
+      transition: background 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .secret-edit-dot::after {
+      content: "";
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+
+    .secret-edit-dot:hover,
+    .secret-edit-dot:focus-visible {
+      background: rgba(248, 220, 116, 0.82);
+      transform: scale(1.3);
+      outline: none;
+    }
+
+    /* Subtle floating sound indicator button (only visible during journey when music enabled) */
+    .sound-toggle-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 8, 24, 0.55);
+      backdrop-filter: blur(8px);
+      color: var(--gold);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      z-index: 90;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .sound-toggle-btn.visible { display: flex; }
+    .sound-toggle-btn:active { transform: scale(0.92); }
+
+    /* Shared App Layer */
+    .app-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* ==================== SCREEN 1: PASSWORD GATE ==================== */
+    .password-screen {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .password-screen.hidden {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+      display: none;
+    }
+
+    .gate-title {
+      font-size: clamp(2.05rem, 7vw, 2.6rem);
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0 0 8px 0;
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 24px rgba(248, 220, 116, 0.22);
+    }
+
+    .gate-subtitle {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--soft-white);
+      margin: 0 0 22px 0;
+      opacity: 0.92;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .gate-input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      border-radius: 13px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.22em;
+      padding: 0 14px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .gate-input:focus {
+      border-color: #6ea8fe;
+      box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.2), 0 0 18px rgba(248, 220, 116, 0.14);
+    }
+
+    .gate-btn {
+      height: 50px;
+      padding: 0 20px;
+      border-radius: 13px;
+      border: none;
+      background: var(--gold);
+      color: var(--gold-dark);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(248, 220, 116, 0.26);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .gate-btn:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 8px 24px rgba(248, 220, 116, 0.36);
+    }
+
+    .gate-btn:active {
+      transform: scale(0.95);
+    }
+
+    .gate-error {
+      min-height: 26px;
+      margin-top: 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #ff9eb5;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .gate-error.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shakeX 0.42s ease;
+    }
+
+    /* ==================== SCREEN 2: PLANET JOURNEY ==================== */
+    .journey-screen {
+      display: none;
+      width: 100%;
+      padding: 46px 18px 165px 18px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .journey-screen.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    .journey-header {
+      text-align: center;
+      margin-bottom: 34px;
+      padding: 0 12px;
+    }
+
+    .journey-title {
+      font-size: clamp(2rem, 6.5vw, 2.4rem);
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0 0 8px 0;
+      text-shadow: 0 0 22px rgba(248, 220, 116, 0.2);
+    }
+
+    .journey-subtitle {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--muted-white);
+      margin: 0;
+    }
+
+    /* Vertical Zig-Zag alternating two-column planet path */
+    .planets-path {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      position: relative;
+      padding: 6px 8px;
+    }
+
+    .planet-row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      position: relative;
+    }
+
+    /* RTL: row 1 (even index 0) on RIGHT, row 2 (odd index 1) on LEFT */
+    .planet-row.side-right {
+      justify-content: flex-start;
+      padding-right: 12%;
+    }
+    .planet-row.side-left {
+      justify-content: flex-end;
+      padding-left: 12%;
+    }
+
+    .planet-node {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+      outline: none;
+    }
+
+    .planet-orb-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .planet-orb-wrap.has-ring {
+      width: 112px;
+      height: 78px;
+    }
+
+    .planet-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.35));
+      transition: filter 0.45s ease, transform 0.35s ease;
+    }
+
+    /* Ambient pulsing ring halo for the active unlocked planet */
+    .planet-halo {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .planet-node.locked {
+      opacity: 0.42;
+      filter: saturate(0.75);
+    }
+
+    .planet-node.active {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .planet-node.active .planet-halo {
+      opacity: 1;
+      animation: pulseHalo 2.2s ease-in-out infinite;
+    }
+
+    .planet-node.active .planet-svg {
+      filter: drop-shadow(0 0 18px var(--planet-glow, rgba(248, 220, 116, 0.65)));
+    }
+
+    .planet-node.visited {
+      opacity: 0.96;
+    }
+
+    .planet-node.visited .planet-svg {
+      filter: drop-shadow(0 0 12px var(--planet-glow, rgba(248, 220, 116, 0.4)));
+    }
+
+    .planet-node:active {
+      transform: scale(0.95);
+    }
+
+    /* Small optional camera badge if planet has an attached photo */
+    .planet-photo-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 10, 38, 0.9);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.42;
+      }
+      50% {
+        transform: scale(1.18);
+        opacity: 0.85;
+      }
+    }
+
+    /* Tiny sparkle particles burst on tap */
+    .sparkle-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 14px;
+      animation: flyParticle var(--dur, 900ms) ease-out forwards;
+    }
+
+    @keyframes flyParticle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.8);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx, 0px), var(--ty, -60px)) scale(1.3);
+      }
+    }
+
+    /* ==================== FINAL CRESCENT MOON SCENE ==================== */
+    .finale-scene {
+      max-width: 400px;
+      margin: 42px auto 18px auto;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(26px) scale(0.92);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-scene.visible {
+      display: flex;
+    }
+
+    .finale-scene.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .finale-svg-wrap {
+      width: 100%;
+      max-width: 300px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+
+    .finale-svg-wrap:active {
+      transform: scale(0.97);
+    }
+
+    .heart-pulse {
+      transform-origin: 150px 72px;
+      animation: heartBeat 1.9s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.16); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+    }
+
+    /* Custom uploaded couple photo circular frame nestled inside finale */
+    .finale-custom-photo-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .finale-custom-photo {
+      position: absolute;
+      top: 40px;
+      left: 52%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3.5px solid var(--gold);
+      box-shadow: 0 0 28px rgba(248, 220, 116, 0.45);
+      z-index: 3;
+    }
+
+    /* ==================== FIXED BOTTOM MESSAGE CARD ==================== */
+    .message-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .message-dock.visible {
+      display: flex;
+    }
+
+    .memory-preview-card {
+      pointer-events: auto;
+      display: none;
+      background: rgba(12, 9, 28, 0.92);
+      border: 1.2px solid rgba(248, 220, 116, 0.55);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+      max-width: 180px;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.3s ease;
+    }
+
+    .memory-preview-card.show {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .memory-preview-card img {
+      display: block;
+      width: 100%;
+      max-height: 120px;
+      object-fit: cover;
+      border-radius: 11px;
+    }
+
+    .message-card {
+      pointer-events: auto;
+      width: 100%;
+      min-height: 58px;
+      padding: 15px 18px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.2px solid var(--card-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .message-text {
+      font-size: clamp(0.98rem, 3.8vw, 1.06rem);
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.55;
+      margin: 0;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .message-text.switching {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Fullscreen Photo Lightbox */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 14, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 10002;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+    .photo-lightbox.open { display: flex; }
+    .photo-lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 18px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    /* ==================== FULL ARABIC EDITOR MODAL ==================== */
+    .editor-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 12, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .editor-backdrop {
+        align-items: center;
+        padding: 18px;
+      }
+    }
+
+    .editor-backdrop.open {
+      display: flex;
+    }
+
+    .editor-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: linear-gradient(180deg, #161030 0%, #0e0a22 100%);
+      border: 1px solid rgba(248, 220, 116, 0.28);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      color: #f4f3fb;
+    }
+
+    @media (min-width: 600px) {
+      .editor-modal {
+        border-radius: 22px;
+      }
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .editor-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .editor-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .editor-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .editor-tabs::-webkit-scrollbar { display: none; }
+
+    .editor-tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .editor-tab-btn.active {
+      background: rgba(248, 220, 116, 0.18);
+      border-color: rgba(248, 220, 116, 0.6);
+      color: var(--gold);
+    }
+
+    .editor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-pane { display: none; flex-direction: column; gap: 12px; }
+    .editor-pane.active { display: flex; }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: rgba(248, 220, 116, 0.92);
+    }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 4, 16, 0.82);
+      color: #fff;
+      font-size: 0.92rem;
+      padding: 9px 12px;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus {
+      border-color: var(--gold);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Planet edit cards */
+    .planet-edit-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .planet-edit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .planet-edit-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .mini-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .planet-edit-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.danger {
+      border-color: rgba(255, 100, 130, 0.45);
+      color: #ff9eb5;
+    }
+    .mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+    }
+
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px dashed rgba(248, 220, 116, 0.55);
+      background: rgba(248, 220, 116, 0.09);
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upload-label-btn input[type="file"] {
+      display: none;
+    }
+
+    .editor-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .editor-btn:active { transform: scale(0.98); }
+
+    .editor-btn.primary {
+      background: var(--gold);
+      color: #151026;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .editor-btn.export {
+      background: linear-gradient(90deg, #25d366 0%, #1da851 100%);
+      color: #06210f;
+      border: none;
+      font-weight: 800;
+    }
+
+    .editor-btn.danger {
+      background: rgba(255, 75, 114, 0.14);
+      border-color: rgba(255, 75, 114, 0.45);
+      color: #ff9eb5;
+    }
+
+    .editor-footer {
+      padding: 12px 16px 16px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 8px;
+      background: rgba(8, 6, 18, 0.88);
+    }
+
+    .editor-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(20, 15, 42, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 10005;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .editor-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Deep Space Background & Uniform Lavender-White Dot Grid -->
+  <div class="space-bg" aria-hidden="true"></div>
+  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
+  <!-- Discreet Tiny Top-Left Edit Dot -->
+  <button
+    type="button"
+    id="secretEditDot"
+    class="secret-edit-dot"
+    title="تعديل"
+    aria-label="تعديل الرحلة"
+  ></button>
+
+  <!-- Subtle Sound Toggle -->
+  <button
+    type="button"
+    id="soundToggleBtn"
+    class="sound-toggle-btn"
+    aria-label="تشغيل أو كتم الصوت"
+  >🔊</button>
+
+  <!-- App Container -->
+  <div class="app-layer">
+    <!-- ==================== SCREEN 1: PASSWORD GATE ==================== -->
+    <section id="passwordScreen" class="password-screen" aria-label="بوابة الدخول">
+      <h1 id="gateTitle" class="gate-title">رحلة للقمر 🌙</h1>
+      <p id="gateSubtitle" class="gate-subtitle">اكتب الباسورد</p>
+
+      <form id="gateForm" class="gate-form" autocomplete="off">
+        <input
+          id="gateInput"
+          class="gate-input"
+          type="password"
+          inputmode="text"
+          aria-label="الباسورد"
+        />
+        <button id="gateSubmitBtn" type="submit" class="gate-btn">ابدا الرحلة</button>
+      </form>
+
+      <div id="gateError" class="gate-error" role="alert">الباسورد غلط، جربي تاني 💫</div>
+    </section>
+
+    <!-- ==================== SCREEN 2: INTERACTIVE PLANET JOURNEY ==================== -->
+    <main id="journeyScreen" class="journey-screen" aria-label="رحلة الكواكب">
+      <header class="journey-header">
+        <h1 id="journeyTitle" class="journey-title">رحلة للقمر 🌙</h1>
+        <p id="journeySubtitle" class="journey-subtitle">دوسي على الكواكب بالترتيب لحد القمر.</p>
+      </header>
+
+      <div id="planetsPath" class="planets-path"></div>
+
+      <!-- Final Crescent Moon Scene -->
+      <section id="finaleScene" class="finale-scene" aria-label="الوصول للقمر">
+        <div id="finaleVisualContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fixed Bottom Message Card -->
+  <div id="messageDock" class="message-dock" aria-live="polite">
+    <div id="memoryPreviewCard" class="memory-preview-card" title="اضغطي للتكبير">
+      <img id="memoryPreviewImg" src="" alt="ذكرى" />
+    </div>
+    <div class="message-card">
+      <p id="messageText" class="message-text">ابدأي من أول كوكب ✨</p>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="photoLightbox" class="photo-lightbox" role="dialog" aria-modal="true">
+    <img id="lightboxImg" src="" alt="صورة مكبرة" />
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="editorToast" class="editor-toast"></div>
+
+  <!-- Full Arabic Editor Modal -->
+  <div id="editorBackdrop" class="editor-backdrop" role="dialog" aria-modal="true" aria-label="محرر الرحلة">
+    <div class="editor-modal">
+      <div class="editor-header">
+        <h2>محرر الرحلة ✨</h2>
+        <button type="button" id="editorCloseBtn" class="editor-close" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="editor-tabs">
+        <button type="button" class="editor-tab-btn active" data-tab="general">النصوص والإعدادات</button>
+        <button type="button" class="editor-tab-btn" data-tab="planets">الكواكب والرسائل</button>
+        <button type="button" class="editor-tab-btn" data-tab="media">الموسيقى والنهاية</button>
+        <button type="button" class="editor-tab-btn" data-tab="actions">أدوات وتصدير</button>
+      </div>
+
+      <div class="editor-body">
+        <!-- Tab 1: General Settings -->
+        <div id="pane-general" class="editor-pane active">
+          <div class="field-group">
+            <label for="cfgTitle">العنوان الرئيسي</label>
+            <input id="cfgTitle" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfgGateSubtitle">نص شاشة الباسورد</label>
+            <input id="cfgGateSubtitle" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfgGateBtnText">نص زر البداية</label>
+            <input id="cfgGateBtnText" class="field-input" type="text" />
+          </div>
+          <div class="toggle-row">
+            <span>تفعيل شاشة الباسورد</span>
+            <input id="cfgPasswordEnabled" type="checkbox" />
+          </div>
+          <div class="field-group">
+            <label for="cfgPassword">كلمة المرور (الباسورد)</label>
+            <input id="cfgPassword" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfgJourneySubtitle">النص الفرعي فوق الكواكب</label>
+            <input id="cfgJourneySubtitle" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfgInitialMsg">رسالة البداية قبل الضغط</label>
+            <input id="cfgInitialMsg" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfgFinalMsg">رسالة النهاية عند القمر</label>
+            <input id="cfgFinalMsg" class="field-input" type="text" />
+          </div>
+        </div>
+
+        <!-- Tab 2: Manage Planets -->
+        <div id="pane-planets" class="editor-pane">
+          <div id="planetsEditorList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <button type="button" id="addPlanetBtn" class="editor-btn">+ إضافة كوكب جديد</button>
+        </div>
+
+        <!-- Tab 3: Music & Finale -->
+        <div id="pane-media" class="editor-pane">
+          <div class="field-group">
+            <label for="cfgAudioMode">مصدر الموسيقى</label>
+            <select id="cfgAudioMode" class="field-select">
+              <option value="piano">موسيقى بيانو هادية مدمجة</option>
+              <option value="custom">رفع أغنية من الجهاز (MP3/M4A)</option>
+              <option value="none">بدون صوت</option>
+            </select>
+          </div>
+
+          <div id="customAudioBox" class="planet-edit-card" style="display:none;">
+            <div style="font-size:0.84rem; color:rgba(255,255,255,0.85);">
+              الملف الحالي: <strong id="customAudioName" style="color:var(--gold);">لا يوجد</strong>
+            </div>
+            <div class="photo-row">
+              <label class="upload-label-btn">
+                🎵 رفع ملف صوتي
+                <input id="audioFileInput" type="file" accept="audio/*" />
+              </label>
+              <button type="button" id="removeAudioBtn" class="mini-btn danger">حذف الأغنية</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgVolume">مستوى الصوت (<span id="volumeVal">65</span>%)</label>
+            <input id="cfgVolume" type="range" min="0" max="100" value="65" style="accent-color:var(--gold);" />
+          </div>
+
+          <div class="planet-edit-card">
+            <div style="font-size:0.9rem; font-weight:800; color:var(--gold);">صورة المشهد الأخير (القمر)</div>
+            <div style="font-size:0.82rem; color:rgba(255,255,255,0.78);">
+              الافتراضي: الكرتون الكيوت على الهلال. يمكنك رفع صورة خاصة لكم بدلاً منه.
+            </div>
+            <div class="photo-row">
+              <img id="finalePhotoThumb" class="photo-thumb" src="" alt="" style="display:none;" />
+              <label class="upload-label-btn">
+                📸 رفع صورة لينا على القمر
+                <input id="finalePhotoInput" type="file" accept="image/*" />
+              </label>
+              <button type="button" id="removeFinalePhotoBtn" class="mini-btn danger" style="display:none;">الرجوع للكرتون</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Actions & Export -->
+        <div id="pane-actions" class="editor-pane">
+          <button type="button" id="previewFinaleBtn" class="editor-btn">🌙 معاينة النهاية</button>
+          <button type="button" id="restartJourneyBtn" class="editor-btn">🔄 إعادة تشغيل الرحلة من البداية</button>
+          <button type="button" id="exportHtmlBtn" class="editor-btn export">📲 تحميل كملف HTML جاهز للإرسال</button>
+          <button type="button" id="resetDefaultsBtn" class="editor-btn danger">⚠️ استعادة الإعدادات الافتراضية</button>
+          <div id="resetConfirmBox" class="planet-edit-card" style="display:none; border-color:rgba(255,100,130,0.6);">
+            <div style="font-size:0.85rem;">هل أنت متأكد من مسح التعديلات والرجوع للنسخة الأصلية؟</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="confirmResetYes" class="mini-btn danger" style="flex:1; padding:8px;">نعم، استعادة</button>
+              <button type="button" id="confirmResetNo" class="mini-btn" style="flex:1; padding:8px;">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-footer">
+        <button type="button" id="saveEditsBtn" class="editor-btn primary">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional baked-in exported data marker -->
+  <script id="BAKED_CONFIG_SCRIPT" type="application/json">null</script>
+
+  <script>
+    /* =====================================================================
+       1. DEFAULT CONFIGURATION (EXACT VIDEO CONTENT)
+       ===================================================================== */
+    const STORAGE_KEY = "moon_journey_config_v1";
+    const IDB_NAME = "moon_journey_media_db";
+    const IDB_STORE = "media";
+
+    const DEFAULT_CONFIG = {
+      title: "رحلة للقمر 🌙",
+      gateSubtitle: "اكتب الباسورد",
+      gateBtnText: "ابدا الرحلة",
+      passwordEnabled: true,
+      password: "2027",
+      journeySubtitle: "دوسي على الكواكب بالترتيب لحد القمر.",
+      initialMsg: "ابدأي من أول كوكب ✨",
+      finalMsg: "وصلتي للقمر... بس قمري أنا إنتي 🤍",
+      audioMode: "piano", // piano | custom | none
+      volume: 65,
+      customAudioName: "",
+      finalePhotoKey: "", // IndexedDB key or dataURL when exported
+      planets: [
+        { id: "p1", name: "عطارد", style: "mercury", message: "من أول ما عرفتك والدنيا بقت أوسع.", photoKey: "" },
+        { id: "p2", name: "الزهرة", style: "venus", message: "كل طريق بيعدي عليكي بيبقى أحلى.", photoKey: "" },
+        { id: "p3", name: "الأرض", style: "earth", message: "وجودك بيدفي أبرد يوم عندي.", photoKey: "" },
+        { id: "p4", name: "المريخ", style: "mars", message: "ضحكتك هي الشمس بتاعي.", photoKey: "" },
+        { id: "p5", name: "المشتري", style: "jupiter", message: "معاكي بحس بالهدوء والأمان.", photoKey: "" },
+        { id: "p6", name: "زحل", style: "saturn", message: "تفاصيلك الصغيرة كلها غالية عندي.", photoKey: "" },
+        { id: "p7", name: "أورانوس", style: "uranus", message: "لو لفيت الكون كله هختارك إنتي.", photoKey: "" },
+        { id: "p8", name: "نبتون", style: "neptune", message: "نفسي نكمل الرحلة دي سوا.", photoKey: "" },
+        { id: "p9", name: "القمر", style: "moon", message: "وصلتي للقمر... بس قمري أنا إنتي 🤍", photoKey: "" }
+      ]
+    };
+
+    const PLANET_STYLE_OPTIONS = [
+      { value: "mercury", label: "عطارد (رمادي بفوهات)" },
+      { value: "venus", label: "الزهرة (ذهبي مخطط)" },
+      { value: "earth", label: "الأرض (أزرق وأخضر)" },
+      { value: "mars", label: "المريخ (أحمر برتقالي)" },
+      { value: "jupiter", label: "المشتري (كريمي وبني)" },
+      { value: "saturn", label: "زحل (ذهبي بحلقات)" },
+      { value: "uranus", label: "أورانوس (سماوي لامع)" },
+      { value: "neptune", label: "نبتون (أزرق ملكي)" },
+      { value: "moon", label: "قمر (فضي كريمي)" },
+      { value: "pink_love", label: "كوكب وردي رومانسي" },
+      { value: "gold_star", label: "كوكب ذهبي لامع" },
+      { value: "sky_star", label: "نجمة سماوية" }
+    ];
+
+    const PLANET_COLORS = {
+      mercury: { glow: "rgba(210, 200, 185, 0.72)", swatch: "radial-gradient(circle at 35% 30%, #e7dfd4, #9c9184)" },
+      venus: { glow: "rgba(245, 198, 108, 0.78)", swatch: "radial-gradient(circle at 35% 30%, #fce39f, #b57b30)" },
+      earth: { glow: "rgba(86, 178, 255, 0.78)", swatch: "radial-gradient(circle at 35% 30%, #58b8ff, #164f9c)" },
+      mars: { glow: "rgba(235, 112, 72, 0.78)", swatch: "radial-gradient(circle at 35% 30%, #ff8a5c, #99341d)" },
+      jupiter: { glow: "rgba(222, 168, 128, 0.76)", swatch: "radial-gradient(circle at 35% 30%, #f2d5b8, #8c553b)" },
+      saturn: { glow: "rgba(248, 218, 138, 0.82)", swatch: "radial-gradient(circle at 35% 30%, #fae7b4, #ad894c)" },
+      uranus: { glow: "rgba(130, 236, 245, 0.8)", swatch: "radial-gradient(circle at 35% 30%, #bef8ff, #4ca8b8)" },
+      neptune: { glow: "rgba(96, 136, 255, 0.8)", swatch: "radial-gradient(circle at 35% 30%, #6b96ff, #1f338f)" },
+      moon: { glow: "rgba(245, 242, 224, 0.88)", swatch: "radial-gradient(circle at 35% 30%, #fffdf2, #aca799)" },
+      pink_love: { glow: "rgba(255, 122, 176, 0.85)", swatch: "radial-gradient(circle at 35% 30%, #ffc2dc, #c9447a)" },
+      gold_star: { glow: "rgba(255, 226, 112, 0.88)", swatch: "radial-gradient(circle at 35% 30%, #fff2ad, #d4961a)" },
+      sky_star: { glow: "rgba(148, 216, 255, 0.85)", swatch: "radial-gradient(circle at 35% 30%, #e0f5ff, #3b82f6)" }
+    };
+
+    /* =====================================================================
+       2. INDEXEDDB HELPER (Safe Media Storage)
+       ===================================================================== */
+    let dbPromise = null;
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function idbSet(key, value) {
+      try {
+        const db = await openDB();
+        if (!db) return false;
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function idbGet(key) {
+      if (!key) return null;
+      if (key.startsWith("data:")) return key;
+      try {
+        const db = await openDB();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function idbDelete(key) {
+      if (!key || key.startsWith("data:")) return;
+      try {
+        const db = await openDB();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(key);
+      } catch (e) {}
+    }
+
+    /* Compress uploaded images cleanly so they never crash storage or exports */
+    function compressImage(file, maxSide = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =====================================================================
+       3. STATE & STORAGE
+       ===================================================================== */
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadConfig() {
+      // 1. Check if exported standalone file has baked config
+      try {
+        const bakedEl = document.getElementById("BAKED_CONFIG_SCRIPT");
+        if (bakedEl && bakedEl.textContent && bakedEl.textContent.trim() !== "null") {
+          const baked = JSON.parse(bakedEl.textContent);
+          if (baked && Array.isArray(baked.planets) && baked.planets.length > 0) {
+            return { ...deepClone(DEFAULT_CONFIG), ...baked };
+          }
+        }
+      } catch (e) {}
+
+      // 2. Check localStorage
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.planets) && parsed.planets.length > 0) {
+            return { ...deepClone(DEFAULT_CONFIG), ...parsed };
+          }
+        }
+      } catch (e) {}
+
+      return deepClone(DEFAULT_CONFIG);
+    }
+
+    function saveConfig(cfg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    let config = loadConfig();
+    let draftConfig = null;
+    let currentStep = 0; // index of next planet to tap
+    let journeyStarted = false;
+    let finaleShown = false;
+    let hintTimer = null;
+    let currentDisplayedMsg = "";
+    let mediaCache = {}; // key -> dataURL
+
+    /* =====================================================================
+       4. WEB AUDIO: BUILT-IN ROMANTIC PIANO + CHIMES + CUSTOM AUDIO
+       ===================================================================== */
+    let audioCtx = null;
+    let pianoTimer = null;
+    let pianoStep = 0;
+    let customAudioEl = null;
+    let isMuted = false;
+
+    function ensureAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+      return audioCtx;
+    }
+
+    function playPianoNote(freq, dur = 2.6, gainPeak = 0.08) {
+      const ctx = ensureAudioCtx();
+      if (!ctx || isMuted || config.audioMode !== "piano") return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const volScale = (config.volume ?? 65) / 100;
+
+      osc.type = "sine";
+      osc2.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, gainPeak * volScale), now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.18, now);
+
+      osc.connect(gain);
+      osc2.connect(g2);
+      g2.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + dur + 0.08);
+      osc2.stop(now + dur + 0.08);
+    }
+
+    // Soft romantic arpeggio sequence (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+    const MELODY = [
+      261.63, 329.63, 392.00, 493.88,
+      246.94, 293.66, 392.00, 493.88,
+      220.00, 261.63, 329.63, 392.00,
+      196.00, 246.94, 329.63, 392.00
+    ];
+
+    function stopAllAudio() {
+      if (pianoTimer) {
+        clearInterval(pianoTimer);
+        pianoTimer = null;
+      }
+      if (customAudioEl) {
+        try { customAudioEl.pause(); } catch (e) {}
+      }
+    }
+
+    async function startBackgroundAudio() {
+      stopAllAudio();
+      const soundBtn = document.getElementById("soundToggleBtn");
+      if (config.audioMode === "none") {
+        soundBtn.classList.remove("visible");
+        return;
+      }
+      soundBtn.classList.add("visible");
+      soundBtn.textContent = isMuted ? "🔇" : "🔊";
+
+      if (isMuted) return;
+
+      if (config.audioMode === "piano") {
+        ensureAudioCtx();
+        pianoStep = 0;
+        playPianoNote(MELODY[0], 2.8, 0.075);
+        pianoStep = 1;
+        pianoTimer = setInterval(() => {
+          if (isMuted || config.audioMode !== "piano") return;
+          const note = MELODY[pianoStep % MELODY.length];
+          playPianoNote(note, 2.7, 0.068);
+          if (pianoStep % 4 === 0) {
+            playPianoNote(note / 2, 3.6, 0.05);
+          }
+          pianoStep++;
+        }, 1250);
+      } else if (config.audioMode === "custom") {
+        const audioData = await idbGet("custom_audio_file");
+        if (!audioData) return;
+        if (!customAudioEl) {
+          customAudioEl = new Audio();
+          customAudioEl.loop = true;
+        }
+        if (customAudioEl.src !== audioData) {
+          customAudioEl.src = audioData;
+        }
+        customAudioEl.volume = Math.max(0, Math.min(1, (config.volume ?? 65) / 100));
+        customAudioEl.play().catch(() => {});
+      }
+    }
+
+    function playChime(index = 0) {
+      if (isMuted || config.audioMode === "none") return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.5];
+      const f = scale[index % scale.length];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const volScale = (config.volume ?? 65) / 100;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.002, 0.09 * volScale), now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.95);
+    }
+
+    /* =====================================================================
+       5. CRISP CUSTOM INLINE SVG PLANETS
+       ===================================================================== */
+    function getPlanetSVG(style, uid) {
+      const id = `pl_${uid}`;
+      switch (style) {
+        case "mercury":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#e9e1d6"/>
+                <stop offset="55%" stop-color="#b4aa9c"/>
+                <stop offset="100%" stop-color="#5d564e"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <circle cx="38" cy="40" r="6" fill="rgba(85,78,70,0.45)"/>
+            <circle cx="62" cy="58" r="8" fill="rgba(85,78,70,0.38)"/>
+            <circle cx="55" cy="30" r="3.5" fill="rgba(85,78,70,0.42)"/>
+            <circle cx="35" cy="64" r="4.5" fill="rgba(85,78,70,0.35)"/>
+          </svg>`;
+
+        case "venus":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#fff0ba"/>
+                <stop offset="52%" stop-color="#e2a84b"/>
+                <stop offset="100%" stop-color="#7c4e18"/>
+              </radialGradient>
+              <clipPath id="${id}_c"><circle cx="50" cy="50" r="40"/></clipPath>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <g clip-path="url(#${id}_c)" opacity="0.45">
+              <ellipse cx="50" cy="32" rx="46" ry="6" fill="#fff3c9"/>
+              <ellipse cx="50" cy="48" rx="46" ry="7" fill="#a86a22"/>
+              <ellipse cx="50" cy="64" rx="46" ry="5" fill="#f7d588"/>
+            </g>
+          </svg>`;
+
+        case "earth":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#5cbdff"/>
+                <stop offset="55%" stop-color="#1e6ed1"/>
+                <stop offset="100%" stop-color="#0b285c"/>
+              </radialGradient>
+              <clipPath id="${id}_c"><circle cx="50" cy="50" r="40"/></clipPath>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <g clip-path="url(#${id}_c)">
+              <path d="M26 36c6-8 16-6 18 2s-4 14-12 16-10-10-6-18z" fill="#46c978" opacity="0.92"/>
+              <path d="M56 28c10-4 20 4 18 14s-12 8-16 14-14 14-10 4 2-28 8-32z" fill="#3ab86b" opacity="0.9"/>
+              <path d="M40 68c8-4 16 2 14 10H34c0-5 2-8 6-10z" fill="#52d484" opacity="0.88"/>
+              <ellipse cx="38" cy="28" rx="14" ry="3.5" fill="rgba(255,255,255,0.45)"/>
+              <ellipse cx="64" cy="56" rx="13" ry="3" fill="rgba(255,255,255,0.38)"/>
+            </g>
+          </svg>`;
+
+        case "mars":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ff9466"/>
+                <stop offset="55%" stop-color="#cf502d"/>
+                <stop offset="100%" stop-color="#691f0e"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <circle cx="37" cy="44" r="8" fill="rgba(115,32,14,0.42)"/>
+            <circle cx="64" cy="60" r="10" fill="rgba(115,32,14,0.36)"/>
+            <circle cx="58" cy="34" r="5" fill="rgba(255,175,135,0.28)"/>
+          </svg>`;
+
+        case "jupiter":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#f7e2c8"/>
+                <stop offset="60%" stop-color="#c98e63"/>
+                <stop offset="100%" stop-color="#6b3e28"/>
+              </radialGradient>
+              <clipPath id="${id}_c"><circle cx="50" cy="50" r="40"/></clipPath>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <g clip-path="url(#${id}_c)">
+              <rect x="8" y="24" width="84" height="8" fill="#a86943" opacity="0.55"/>
+              <rect x="8" y="38" width="84" height="9" fill="#f5dcc0" opacity="0.62"/>
+              <rect x="8" y="52" width="84" height="10" fill="#8f4c31" opacity="0.6"/>
+              <rect x="8" y="68" width="84" height="7" fill="#e6bfa0" opacity="0.48"/>
+              <ellipse cx="62" cy="57" rx="9" ry="5.5" fill="#c74a2c" opacity="0.88"/>
+            </g>
+          </svg>`;
+
+        case "saturn":
+          return `<svg class="planet-svg" viewBox="0 0 140 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="38%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#fff0c4"/>
+                <stop offset="55%" stop-color="#d4b16a"/>
+                <stop offset="100%" stop-color="#785e2b"/>
+              </radialGradient>
+              <linearGradient id="${id}_r" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c9a55c" stop-opacity="0.75"/>
+                <stop offset="50%" stop-color="#fff1c2" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#b89146" stop-opacity="0.75"/>
+              </linearGradient>
+            </defs>
+            <!-- Back ring -->
+            <path d="M16 58 A58 18 -14 0 1 124 42" fill="none" stroke="url(#${id}_r)" stroke-width="9" stroke-linecap="round"/>
+            <!-- Planet sphere -->
+            <circle cx="70" cy="50" r="34" fill="url(#${id}_g)"/>
+            <!-- Front ring overlapping -->
+            <path d="M16 58 A58 18 -14 0 0 124 42" fill="none" stroke="url(#${id}_r)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M24 56 A49 14 -14 0 0 116 44" fill="none" stroke="rgba(255,248,220,0.45)" stroke-width="2.5"/>
+          </svg>`;
+
+        case "uranus":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#d8fcff"/>
+                <stop offset="55%" stop-color="#74d8e8"/>
+                <stop offset="100%" stop-color="#2c7b8c"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <ellipse cx="44" cy="36" rx="18" ry="8" fill="rgba(255,255,255,0.22)" transform="rotate(-18 44 36)"/>
+          </svg>`;
+
+        case "neptune":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#7aa2ff"/>
+                <stop offset="55%" stop-color="#2f56cc"/>
+                <stop offset="100%" stop-color="#111e5e"/>
+              </radialGradient>
+              <clipPath id="${id}_c"><circle cx="50" cy="50" r="40"/></clipPath>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <g clip-path="url(#${id}_c)" opacity="0.38">
+              <ellipse cx="50" cy="38" rx="42" ry="5" fill="#182b78"/>
+              <ellipse cx="50" cy="58" rx="42" ry="6" fill="#94b8ff"/>
+            </g>
+          </svg>`;
+
+        case "moon":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="36%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#fffef5"/>
+                <stop offset="60%" stop-color="#dcd8c7"/>
+                <stop offset="100%" stop-color="#9e998a"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <circle cx="36" cy="38" r="7" fill="rgba(130,125,112,0.34)"/>
+            <circle cx="62" cy="56" r="9" fill="rgba(130,125,112,0.28)"/>
+            <circle cx="56" cy="30" r="4" fill="rgba(130,125,112,0.3)"/>
+            <circle cx="38" cy="64" r="5" fill="rgba(130,125,112,0.26)"/>
+          </svg>`;
+
+        case "pink_love":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="34%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffd4e8"/>
+                <stop offset="55%" stop-color="#ff6ca6"/>
+                <stop offset="100%" stop-color="#9c2155"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <path d="M50 61 C50 61 36 52 36 43 C36 38 40 35 44 35 C47 35 49 37 50 39 C51 37 53 35 56 35 C60 35 64 38 64 43 C64 52 50 61 50 61 Z" fill="rgba(255,255,255,0.88)"/>
+          </svg>`;
+
+        case "gold_star":
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fff8c4"/>
+                <stop offset="55%" stop-color="#f8cb4c"/>
+                <stop offset="100%" stop-color="#a86d0a"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="url(#${id}_g)"/>
+            <path d="M50 28 L55 43 L70 43 L58 52 L62 67 L50 58 L38 67 L42 52 L30 43 L45 43 Z" fill="rgba(255,255,255,0.9)"/>
+          </svg>`;
+
+        case "sky_star":
+        default:
+          return `<svg class="planet-svg" viewBox="0 0 100 100">
+            <defs>
+              <radialGradient id="${id}_g" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#8fd3ff"/>
+                <stop offset="100%" stop-color="#2563eb"/>
+              </radialGradient>
+            </defs>
+            <path d="M50 12 L59 38 L86 42 L65 59 L71 86 L50 71 L29 86 L35 59 L14 42 L41 38 Z" fill="url(#${id}_g)"/>
+          </svg>`;
+      }
+    }
+
+    function getCrescentCoupleSVG() {
+      return `<svg class="finale-svg-wrap" viewBox="0 0 300 245" aria-label="هلال القمر وثنائي سعيد">
+        <defs>
+          <filter id="moonGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Small decorative sparkles around moon -->
+        <path d="M54 92 l3 8 l8 3 l-8 3 l-3 8 l-3-8 l-8-3 l8-3 z" fill="#f8dc74" opacity="0.85"/>
+        <path d="M242 74 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5-6 l-6-2.5 l6-2.5 z" fill="#fff3c4" opacity="0.8"/>
+        <circle cx="232" cy="148" r="2.6" fill="#fff" opacity="0.7"/>
+        <circle cx="62" cy="176" r="2.2" fill="#f8dc74" opacity="0.75"/>
+
+        <!-- Large Golden Crescent Moon -->
+        <path
+          d="M118 42
+             A88 88 0 1 0 228 176
+             A72 72 0 1 1 118 42 Z"
+          fill="#f8dc74"
+          filter="url(#moonGlow)"
+        />
+
+        <!-- Floating pulsing pink heart above couple -->
+        <g class="heart-pulse">
+          <path
+            d="M150 86
+               C150 86 132 74 132 61
+               C132 53 138 48 144 48
+               C148 48 150 51 150 53
+               C150 51 152 48 156 48
+               C162 48 168 53 168 61
+               C168 74 150 86 150 86 Z"
+            fill="#ff4b72"
+          />
+        </g>
+
+        <!-- Boy (Left) -->
+        <g transform="translate(100, 96)">
+          <!-- Blue rounded shoulders -->
+          <path d="M6 76 C6 54 19 46 31 46 C43 46 56 54 56 76 C56 80 52 84 48 84 L14 84 C10 84 6 80 6 76 Z" fill="#58a0ff"/>
+          <!-- Head -->
+          <circle cx="31" cy="30" r="21" fill="#f7c8a8"/>
+          <!-- Dark hair -->
+          <path d="M10 28 C10 12 20 7 31 7 C43 7 52 13 52 28 C47 21 38 19 31 20 C22 21 15 23 10 28 Z" fill="#2d201c"/>
+          <!-- Cute closed smiling eyes -->
+          <path d="M21 30 Q24 26 27 30" fill="none" stroke="#2d201c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M35 30 Q38 26 41 30" fill="none" stroke="#2d201c" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Gentle smile -->
+          <path d="M26 38 Q31 42 36 38" fill="none" stroke="#7d4a3a" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+
+        <!-- Girl (Right) -->
+        <g transform="translate(148, 98)">
+          <!-- Longer dark hair behind -->
+          <path d="M8 29 C8 12 18 5 30 5 C42 5 52 12 52 29 L54 54 C54 60 48 62 44 58 L16 58 C12 62 6 60 6 54 Z" fill="#3a231c"/>
+          <!-- Pink rounded shoulders -->
+          <path d="M8 74 C8 54 19 46 30 46 C41 46 52 54 52 74 C52 78 48 82 44 82 L16 82 C12 82 8 78 8 74 Z" fill="#ff74a4"/>
+          <!-- Head -->
+          <circle cx="30" cy="29" r="19.5" fill="#f7c8a8"/>
+          <!-- Front bangs -->
+          <path d="M11 26 C12 13 20 8 30 8 C40 8 48 13 49 26 C42 19 34 17 24 19 C18 20 14 22 11 26 Z" fill="#3a231c"/>
+          <!-- Cute closed smiling eyes -->
+          <path d="M20 29 Q23 25 26 29" fill="none" stroke="#2d201c" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M34 29 Q37 25 40 29" fill="none" stroke="#2d201c" stroke-width="2.3" stroke-linecap="round"/>
+          <!-- Gentle smile -->
+          <path d="M25 36.5 Q30 40.5 35 36.5" fill="none" stroke="#7d4a3a" stroke-width="2.1" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    }
+
+    /* =====================================================================
+       6. STARS & PARTICLES
+       ===================================================================== */
+    function initStars() {
+      const layer = document.getElementById("starsLayer");
+      layer.innerHTML = "";
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("div");
+        s.className = "twinkle-star";
+        const size = (Math.random() * 2.4 + 1.2).toFixed(1);
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.top = `${Math.random() * 100}%`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.setProperty("--dur", `${(Math.random() * 3.5 + 2.5).toFixed(1)}s`);
+        s.style.setProperty("--delay", `${(Math.random() * 4).toFixed(1)}s`);
+        layer.appendChild(s);
+      }
+    }
+
+    function spawnBurst(x, y, symbols = ["✨", "💫", "🤍"], count = 10) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "sparkle-burst";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 42 + Math.random() * 58;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist - 22}px`);
+        el.style.setProperty("--dur", `${750 + Math.random() * 450}ms`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1250);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("editorToast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    /* =====================================================================
+       7. RENDER JOURNEY, MESSAGES & FINALE
+       ===================================================================== */
+    function updateMessage(text, isTemporary = false) {
+      const el = document.getElementById("messageText");
+      if (!isTemporary) currentDisplayedMsg = text;
+      el.classList.add("switching");
+      setTimeout(() => {
+        el.textContent = text;
+        el.classList.remove("switching");
+      }, 170);
+    }
+
+    async function showMemoryPhoto(photoKey) {
+      const card = document.getElementById("memoryPreviewCard");
+      const img = document.getElementById("memoryPreviewImg");
+      if (!photoKey) {
+        card.classList.remove("show");
+        return;
+      }
+      const dataUrl = mediaCache[photoKey] || (await idbGet(photoKey));
+      if (dataUrl) {
+        mediaCache[photoKey] = dataUrl;
+        img.src = dataUrl;
+        card.classList.add("show");
+      } else {
+        card.classList.remove("show");
+      }
+    }
+
+    function applyTexts() {
+      document.title = config.title || "رحلة للقمر 🌙";
+      document.getElementById("gateTitle").textContent = config.title;
+      document.getElementById("gateSubtitle").textContent = config.gateSubtitle;
+      document.getElementById("gateSubmitBtn").textContent = config.gateBtnText;
+      document.getElementById("journeyTitle").textContent = config.title;
+      document.getElementById("journeySubtitle").textContent = config.journeySubtitle;
+    }
+
+    function renderPlanets() {
+      const path = document.getElementById("planetsPath");
+      path.innerHTML = "";
+
+      config.planets.forEach((planet, idx) => {
+        const row = document.createElement("div");
+        row.className = `planet-row ${idx % 2 === 0 ? "side-right" : "side-left"}`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "planet-node";
+        btn.dataset.index = String(idx);
+        btn.setAttribute("aria-label", planet.name || `كوكب ${idx + 1}`);
+
+        const palette = PLANET_COLORS[planet.style] || PLANET_COLORS.mercury;
+        btn.style.setProperty("--planet-glow", palette.glow);
+
+        if (idx < currentStep) btn.classList.add("visited");
+        else if (idx === currentStep) btn.classList.add("active");
+        else btn.classList.add("locked");
+
+        const wrap = document.createElement("div");
+        wrap.className = `planet-orb-wrap ${planet.style === "saturn" ? "has-ring" : ""}`;
+
+        const halo = document.createElement("div");
+        halo.className = "planet-halo";
+        halo.style.background = `radial-gradient(circle, ${palette.glow} 0%, transparent 72%)`;
+
+        wrap.appendChild(halo);
+        wrap.insertAdjacentHTML("beforeend", getPlanetSVG(planet.style, `${idx}_${planet.id}`));
+
+        if (planet.photoKey) {
+          const badge = document.createElement("span");
+          badge.className = "planet-photo-badge";
+          badge.textContent = "📷";
+          wrap.appendChild(badge);
+        }
+
+        btn.appendChild(wrap);
+        btn.addEventListener("click", (e) => handlePlanetTap(idx, btn, e));
+        row.appendChild(btn);
+        path.appendChild(row);
+      });
+    }
+
+    async function renderFinaleVisual() {
+      const container = document.getElementById("finaleVisualContainer");
+      const customData = config.finalePhotoKey
+        ? mediaCache[config.finalePhotoKey] || (await idbGet(config.finalePhotoKey))
+        : null;
+
+      if (customData) {
+        mediaCache[config.finalePhotoKey] = customData;
+        container.innerHTML = `
+          <div class="finale-custom-photo-wrap" id="finaleTapTarget">
+            <img class="finale-custom-photo" src="${customData}" alt="صورتنا على القمر" />
+            <svg viewBox="0 0 300 245" style="width:100%; height:100%; overflow:visible;">
+              <path d="M118 42 A88 88 0 1 0 228 176 A72 72 0 1 1 118 42 Z" fill="#f8dc74"/>
+              <g class="heart-pulse" transform="translate(0, -14)">
+                <path d="M150 62 C150 62 135 52 135 41 C135 35 140 31 145 31 C148 31 150 33 150 35 C150 33 152 31 155 31 C160 31 165 35 165 41 C165 52 150 62 150 62 Z" fill="#ff4b72"/>
+              </g>
+            </svg>
+          </div>`;
+      } else {
+        container.innerHTML = `<div id="finaleTapTarget">${getCrescentCoupleSVG()}</div>`;
+      }
+
+      const tap = document.getElementById("finaleTapTarget");
+      if (tap) {
+        tap.addEventListener("click", (e) => {
+          const rect = tap.getBoundingClientRect();
+          const cx = e.clientX || rect.left + rect.width / 2;
+          const cy = e.clientY || rect.top + rect.height / 2;
+          spawnBurst(cx, cy, ["💗", "💖", "✨", "🤍"], 14);
+          playChime(6);
+        });
+      }
+    }
+
+    function handlePlanetTap(idx, btn, event) {
+      const total = config.planets.length;
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // Tapped out-of-order locked planet
+      if (idx > currentStep) {
+        btn.classList.remove("shake");
+        void btn.offsetWidth;
+        btn.classList.add("shake");
+        clearTimeout(hintTimer);
+        updateMessage("دوسي على الكوكب المنوّر الأول ✨", true);
+        hintTimer = setTimeout(() => {
+          updateMessage(currentDisplayedMsg || config.initialMsg, false);
+        }, 1800);
+        return;
+      }
+
+      // Already visited planet: replay message & photo gently
+      if (idx < currentStep) {
+        const p = config.planets[idx];
+        playChime(idx);
+        spawnBurst(cx, cy, ["✨", "💫"], 7);
+        updateMessage(idx === total - 1 ? config.finalMsg : p.message);
+        showMemoryPhoto(p.photoKey);
+        return;
+      }
+
+      // Active planet tapped!
+      const planet = config.planets[idx];
+      playChime(idx);
+      spawnBurst(cx, cy, idx === total - 1 ? ["💖", "✨", "🤍", "🌙"] : ["✨", "💫", "⭐"], idx === total - 1 ? 18 : 11);
+
+      const isFinal = idx === total - 1;
+      currentStep = Math.min(idx + 1, total);
+
+      updateMessage(isFinal ? config.finalMsg : planet.message);
+      showMemoryPhoto(planet.photoKey);
+      renderPlanets();
+
+      if (isFinal) {
+        revealFinale();
+      } else {
+        // Gently scroll next active planet into comfortable view
+        const nextBtn = document.querySelector(`.planet-node[data-index="${currentStep}"]`);
+        if (nextBtn) {
+          setTimeout(() => {
+            nextBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 260);
+        }
+      }
+    }
+
+    async function revealFinale() {
+      finaleShown = true;
+      await renderFinaleVisual();
+      const finale = document.getElementById("finaleScene");
+      finale.classList.add("visible");
+      setTimeout(() => {
+        finale.classList.add("show");
+        finale.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function enterJourney() {
+      journeyStarted = true;
+      const gate = document.getElementById("passwordScreen");
+      const journey = document.getElementById("journeyScreen");
+      const dock = document.getElementById("messageDock");
+
+      gate.classList.add("hidden");
+      journey.classList.add("visible");
+      dock.classList.add("visible");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateMessage(config.initialMsg);
+      showMemoryPhoto("");
+      renderPlanets();
+      startBackgroundAudio();
+    }
+
+    function resetJourneyProgress(toPasswordGate = true) {
+      currentStep = 0;
+      finaleShown = false;
+      const finale = document.getElementById("finaleScene");
+      finale.classList.remove("show", "visible");
+      showMemoryPhoto("");
+
+      if (toPasswordGate && config.passwordEnabled) {
+        journeyStarted = false;
+        stopAllAudio();
+        document.getElementById("soundToggleBtn").classList.remove("visible");
+        document.getElementById("journeyScreen").classList.remove("visible");
+        document.getElementById("messageDock").classList.remove("visible");
+        document.getElementById("passwordScreen").classList.remove("hidden");
+        document.getElementById("gateInput").value = "";
+        document.getElementById("gateError").classList.remove("show");
+      } else {
+        enterJourney();
+      }
+    }
+
+    /* =====================================================================
+       8. PASSWORD GATE EVENTS
+       ===================================================================== */
+    document.getElementById("gateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("gateInput");
+      const err = document.getElementById("gateError");
+      const val = (input.value || "").trim();
+
+      if (val === String(config.password).trim()) {
+        err.classList.remove("show");
+        enterJourney();
+      } else {
+        err.classList.add("show");
+        input.classList.remove("shake");
+        void input.offsetWidth;
+        input.classList.add("shake");
+        input.focus();
+      }
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = isMuted ? "🔇" : "🔊";
+      if (isMuted) {
+        stopAllAudio();
+      } else {
+        startBackgroundAudio();
+      }
+    });
+
+    // Memory preview lightbox
+    document.getElementById("memoryPreviewCard").addEventListener("click", () => {
+      const src = document.getElementById("memoryPreviewImg").src;
+      if (!src) return;
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("photoLightbox").classList.add("open");
+    });
+
+    document.getElementById("photoLightbox").addEventListener("click", () => {
+      document.getElementById("photoLightbox").classList.remove("open");
+    });
+
+    /* =====================================================================
+       9. FULL ARABIC EDITOR PANEL
+       ===================================================================== */
+    function openEditor() {
+      draftConfig = deepClone(config);
+      populateEditorFields();
+      renderPlanetsEditor();
+      document.getElementById("resetConfirmBox").style.display = "none";
+      document.getElementById("editorBackdrop").classList.add("open");
+    }
+
+    function closeEditor() {
+      document.getElementById("editorBackdrop").classList.remove("open");
+    }
+
+    function populateEditorFields() {
+      document.getElementById("cfgTitle").value = draftConfig.title;
+      document.getElementById("cfgGateSubtitle").value = draftConfig.gateSubtitle;
+      document.getElementById("cfgGateBtnText").value = draftConfig.gateBtnText;
+      document.getElementById("cfgPasswordEnabled").checked = !!draftConfig.passwordEnabled;
+      document.getElementById("cfgPassword").value = draftConfig.password;
+      document.getElementById("cfgJourneySubtitle").value = draftConfig.journeySubtitle;
+      document.getElementById("cfgInitialMsg").value = draftConfig.initialMsg;
+      document.getElementById("cfgFinalMsg").value = draftConfig.finalMsg;
+      document.getElementById("cfgAudioMode").value = draftConfig.audioMode || "piano";
+      document.getElementById("cfgVolume").value = draftConfig.volume ?? 65;
+      document.getElementById("volumeVal").textContent = draftConfig.volume ?? 65;
+      document.getElementById("customAudioName").textContent = draftConfig.customAudioName || "لا يوجد";
+      document.getElementById("customAudioBox").style.display = draftConfig.audioMode === "custom" ? "flex" : "none";
+      updateFinaleThumb();
+    }
+
+    async function updateFinaleThumb() {
+      const thumb = document.getElementById("finalePhotoThumb");
+      const removeBtn = document.getElementById("removeFinalePhotoBtn");
+      if (draftConfig.finalePhotoKey) {
+        const data = mediaCache[draftConfig.finalePhotoKey] || (await idbGet(draftConfig.finalePhotoKey));
+        if (data) {
+          mediaCache[draftConfig.finalePhotoKey] = data;
+          thumb.src = data;
+          thumb.style.display = "block";
+          removeBtn.style.display = "inline-block";
+          return;
+        }
+      }
+      thumb.style.display = "none";
+      removeBtn.style.display = "none";
+    }
+
+    async function renderPlanetsEditor() {
+      const list = document.getElementById("planetsEditorList");
+      list.innerHTML = "";
+
+      for (let i = 0; i < draftConfig.planets.length; i++) {
+        const p = draftConfig.planets[i];
+        const pal = PLANET_COLORS[p.style] || PLANET_COLORS.mercury;
+        const card = document.createElement("div");
+        card.className = "planet-edit-card";
+
+        let photoThumbHtml = "";
+        if (p.photoKey) {
+          const data = mediaCache[p.photoKey] || (await idbGet(p.photoKey));
+          if (data) {
+            mediaCache[p.photoKey] = data;
+            photoThumbHtml = `<img class="photo-thumb" src="${data}" alt="صورة" />
+              <button type="button" class="mini-btn danger" data-remove-photo="${i}">حذف الصورة</button>`;
+          }
+        }
+
+        const optionsHtml = PLANET_STYLE_OPTIONS.map(
+          (opt) => `<option value="${opt.value}" ${p.style === opt.value ? "selected" : ""}>${opt.label}</option>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="planet-edit-top">
+            <div class="planet-edit-title-wrap">
+              <span class="mini-swatch" style="background:${pal.swatch}"></span>
+              <span>${i + 1}. ${p.name || "كوكب"}</span>
+            </div>
+            <div class="planet-edit-actions">
+              <button type="button" class="mini-btn" data-up="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+              <button type="button" class="mini-btn" data-down="${i}" ${i === draftConfig.planets.length - 1 ? "disabled" : ""}>▼</button>
+              <button type="button" class="mini-btn danger" data-del="${i}" ${draftConfig.planets.length <= 1 ? "disabled" : ""}>حذف</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input class="field-input" type="text" data-name="${i}" value="${(p.name || "").replace(/"/g, "&quot;")}" placeholder="اسم الكوكب" style="flex:1;" />
+            <select class="field-select" data-style="${i}" style="flex:1.1;">${optionsHtml}</select>
+          </div>
+          <textarea class="field-textarea" data-msg="${i}" placeholder="رسالة الكوكب">${p.message || ""}</textarea>
+          <div class="photo-row">
+            <label class="upload-label-btn">
+              📷 رفع صورة ذكرى
+              <input type="file" accept="image/*" data-upload-photo="${i}" />
+            </label>
+            ${photoThumbHtml}
+          </div>
+        `;
+        list.appendChild(card);
+      }
+
+      // Bind editor item events
+      list.querySelectorAll("[data-name]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          draftConfig.planets[+e.target.dataset.name].name = e.target.value;
+        });
+      });
+      list.querySelectorAll("[data-style]").forEach((el) => {
+        el.addEventListener("change", (e) => {
+          draftConfig.planets[+e.target.dataset.style].style = e.target.value;
+          renderPlanetsEditor();
+        });
+      });
+      list.querySelectorAll("[data-msg]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          draftConfig.planets[+e.target.dataset.msg].message = e.target.value;
+        });
+      });
+      list.querySelectorAll("[data-up]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const i = +e.target.dataset.up;
+          if (i <= 0) return;
+          const tmp = draftConfig.planets[i - 1];
+          draftConfig.planets[i - 1] = draftConfig.planets[i];
+          draftConfig.planets[i] = tmp;
+          renderPlanetsEditor();
+        });
+      });
+      list.querySelectorAll("[data-down]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const i = +e.target.dataset.down;
+          if (i >= draftConfig.planets.length - 1) return;
+          const tmp = draftConfig.planets[i + 1];
+          draftConfig.planets[i + 1] = draftConfig.planets[i];
+          draftConfig.planets[i] = tmp;
+          renderPlanetsEditor();
+        });
+      });
+      list.querySelectorAll("[data-del]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const i = +e.target.dataset.del;
+          if (draftConfig.planets.length <= 1) return;
+          draftConfig.planets.splice(i, 1);
+          renderPlanetsEditor();
+        });
+      });
+      list.querySelectorAll("[data-upload-photo]").forEach((el) => {
+        el.addEventListener("change", async (e) => {
+          const i = +e.target.dataset.uploadPhoto;
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const dataUrl = await compressImage(file, 680, 0.78);
+            const key = `planet_img_${Date.now()}_${i}`;
+            await idbSet(key, dataUrl);
+            mediaCache[key] = dataUrl;
+            draftConfig.planets[i].photoKey = key;
+            renderPlanetsEditor();
+            showToast("تم إضافة الصورة بنجاح ✨");
+          } catch (err) {
+            showToast("تعذر تحميل الصورة");
+          }
+        });
+      });
+      list.querySelectorAll("[data-remove-photo]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const i = +e.target.dataset.removePhoto;
+          const oldKey = draftConfig.planets[i].photoKey;
+          if (oldKey) idbDelete(oldKey);
+          draftConfig.planets[i].photoKey = "";
+          renderPlanetsEditor();
+        });
+      });
+    }
+
+    // Bind Editor Controls
+    document.getElementById("secretEditDot").addEventListener("click", openEditor);
+    document.getElementById("editorCloseBtn").addEventListener("click", closeEditor);
+    document.getElementById("editorBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "editorBackdrop") closeEditor();
+    });
+
+    document.querySelectorAll(".editor-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".editor-tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".editor-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`pane-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("cfgAudioMode").addEventListener("change", (e) => {
+      draftConfig.audioMode = e.target.value;
+      document.getElementById("customAudioBox").style.display = e.target.value === "custom" ? "flex" : "none";
+    });
+
+    document.getElementById("cfgVolume").addEventListener("input", (e) => {
+      draftConfig.volume = +e.target.value;
+      document.getElementById("volumeVal").textContent = e.target.value;
+    });
+
+    document.getElementById("audioFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const ok = await idbSet("custom_audio_file", ev.target.result);
+        if (ok) {
+          draftConfig.customAudioName = file.name;
+          draftConfig.audioMode = "custom";
+          document.getElementById("customAudioName").textContent = file.name;
+          showToast("تم حفظ الأغنية بنجاح 🎵");
+        } else {
+          showToast("الملف كبير جداً أو التخزين غير متاح");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("removeAudioBtn").addEventListener("click", async () => {
+      await idbDelete("custom_audio_file");
+      draftConfig.customAudioName = "";
+      document.getElementById("customAudioName").textContent = "لا يوجد";
+      showToast("تم حذف الأغنية");
+    });
+
+    document.getElementById("finalePhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImage(file, 520, 0.82);
+        const key = `finale_img_${Date.now()}`;
+        await idbSet(key, dataUrl);
+        mediaCache[key] = dataUrl;
+        draftConfig.finalePhotoKey = key;
+        updateFinaleThumb();
+        showToast("تم رفع صورة النهاية 🤍");
+      } catch (err) {
+        showToast("تعذر رفع الصورة");
+      }
+    });
+
+    document.getElementById("removeFinalePhotoBtn").addEventListener("click", () => {
+      if (draftConfig.finalePhotoKey) idbDelete(draftConfig.finalePhotoKey);
+      draftConfig.finalePhotoKey = "";
+      updateFinaleThumb();
+    });
+
+    document.getElementById("addPlanetBtn").addEventListener("click", () => {
+      draftConfig.planets.push({
+        id: `p_${Date.now()}`,
+        name: "كوكب جديد",
+        style: "pink_love",
+        message: "كل لحظة معاكي بتبقى ذكرى حلوة ✨",
+        photoKey: ""
+      });
+      renderPlanetsEditor();
+      showToast("تم إضافة كوكب جديد ✨");
+    });
+
+    document.getElementById("saveEditsBtn").addEventListener("click", () => {
+      draftConfig.title = document.getElementById("cfgTitle").value.trim() || DEFAULT_CONFIG.title;
+      draftConfig.gateSubtitle = document.getElementById("cfgGateSubtitle").value.trim() || DEFAULT_CONFIG.gateSubtitle;
+      draftConfig.gateBtnText = document.getElementById("cfgGateBtnText").value.trim() || DEFAULT_CONFIG.gateBtnText;
+      draftConfig.passwordEnabled = document.getElementById("cfgPasswordEnabled").checked;
+      draftConfig.password = document.getElementById("cfgPassword").value;
+      draftConfig.journeySubtitle = document.getElementById("cfgJourneySubtitle").value.trim();
+      draftConfig.initialMsg = document.getElementById("cfgInitialMsg").value.trim() || DEFAULT_CONFIG.initialMsg;
+      draftConfig.finalMsg = document.getElementById("cfgFinalMsg").value.trim() || DEFAULT_CONFIG.finalMsg;
+      draftConfig.audioMode = document.getElementById("cfgAudioMode").value;
+      draftConfig.volume = +document.getElementById("cfgVolume").value;
+
+      config = deepClone(draftConfig);
+      saveConfig(config);
+      applyTexts();
+      renderPlanets();
+      if (finaleShown) renderFinaleVisual();
+      if (journeyStarted) startBackgroundAudio();
+      if (currentStep === 0) updateMessage(config.initialMsg);
+      if (currentStep >= config.planets.length) updateMessage(config.finalMsg);
+      closeEditor();
+      showToast("تم حفظ التعديلات ✨");
+    });
+
+    document.getElementById("previewFinaleBtn").addEventListener("click", () => {
+      closeEditor();
+      if (!journeyStarted) enterJourney();
+      currentStep = config.planets.length;
+      renderPlanets();
+      updateMessage(config.finalMsg);
+      revealFinale();
+    });
+
+    document.getElementById("restartJourneyBtn").addEventListener("click", () => {
+      closeEditor();
+      resetJourneyProgress(true);
+    });
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+      document.getElementById("resetConfirmBox").style.display = "flex";
+    });
+    document.getElementById("confirmResetNo").addEventListener("click", () => {
+      document.getElementById("resetConfirmBox").style.display = "none";
+    });
+    document.getElementById("confirmResetYes").addEventListener("click", () => {
+      config = deepClone(DEFAULT_CONFIG);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      applyTexts();
+      renderPlanets();
+      closeEditor();
+      resetJourneyProgress(true);
+      showToast("تم استعادة الإعدادات الافتراضية");
+    });
+
+    /* Standalone HTML Export ready to send directly on WhatsApp */
+    document.getElementById("exportHtmlBtn").addEventListener("click", async () => {
+      try {
+        showToast("جاري تجهيز الملف...");
+        const exportCfg = deepClone(draftConfig || config);
+
+        // Bake small images directly as base64 data URLs inside the exported HTML
+        for (const p of exportCfg.planets) {
+          if (p.photoKey) {
+            const data = mediaCache[p.photoKey] || (await idbGet(p.photoKey));
+            if (data) p.photoKey = data;
+          }
+        }
+        if (exportCfg.finalePhotoKey) {
+          const fData = mediaCache[exportCfg.finalePhotoKey] || (await idbGet(exportCfg.finalePhotoKey));
+          if (fData) exportCfg.finalePhotoKey = fData;
+        }
+
+        // Clone full document HTML cleanly
+        const docClone = document.documentElement.cloneNode(true);
+        const bakedEl = docClone.querySelector("#BAKED_CONFIG_SCRIPT");
+        if (bakedEl) {
+          bakedEl.textContent = JSON.stringify(exportCfg);
+        }
+        const backdrop = docClone.querySelector("#editorBackdrop");
+        if (backdrop) backdrop.classList.remove("open");
+
+        const htmlString = "<!DOCTYPE html>\n" + docClone.outerHTML;
+        const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "رحلة للقمر.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("تم تحميل الملف جاهز للإرسال 📲");
+      } catch (err) {
+        showToast("حدث خطأ أثناء التصدير");
+      }
+    });
+
+    /* =====================================================================
+       10. INITIALIZE APP
+       ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      initStars();
+      applyTexts();
+      if (!config.passwordEnabled) {
+        enterJourney();
+      }
+    });
+  </script>
+</body>
+</html>
